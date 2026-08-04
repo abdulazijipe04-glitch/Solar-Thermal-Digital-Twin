@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 no-print">
+  <div>
+    <h1 class="h3 fw-bold mb-1"><i class="bi bi-file-earmark-bar-graph me-2"></i>Report</h1>
+    <p class="text-muted mb-0">Summary of every module run so far in the Calculation Center.</p>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('export_csv') }}" class="btn btn-outline-primary">
+      <i class="bi bi-filetype-csv me-1"></i>Export to CSV
+    </a>
+    <button class="btn btn-outline-secondary" onclick="window.print()">
+      <i class="bi bi-printer me-1"></i>Print Report
+    </button>
+  </div>
+</div>
+
+<div id="printableReport">
+  <div class="text-center mb-4 d-none d-print-block">
+    <h3 class="fw-bold">Digital Twin-Based Solar Thermal Battery System</h3>
+    <p class="text-muted">Simulation Report &mdash; Technology Management, Assignment 2</p>
+  </div>
+
+  {% if not results %}
+    <div class="alert alert-warning">
+      No modules have been run yet. Visit the <a href="{{ url_for('calculation_center') }}">Calculation Center</a> to generate results.
+    </div>
+  {% endif %}
+
+  {% for key, res in results.items() %}
+  <div class="card shadow-sm mb-4 report-card">
+    <div class="card-header bg-white fw-semibold">
+      {{ titles.get(key, key) }}
+    </div>
+    <div class="card-body">
+      <div class="row">
+        <div class="col-md-6">
+          <table class="table table-sm table-borderless mb-0">
+            <tbody>
+              {% for k, v in res.items() %}
+                {% if k not in ["chart", "inputs_used", "equation", "stage_details"] and (v is number or v is string) %}
+                <tr>
+                  <td class="text-muted">{{ k.replace('_', ' ').title() }}</td>
+                  <td class="fw-semibold text-end">{{ v }}</td>
+                </tr>
+                {% endif %}
+              {% endfor %}
+            </tbody>
+          </table>
+          {% if res.equation %}
+          <p class="equation-box mt-3 mb-0">{{ res.equation }}</p>
+          {% endif %}
+        </div>
+        <div class="col-md-6 text-center">
+          {% if charts.get(key) %}
+            <img src="data:image/png;base64,{{ charts[key] }}" class="img-fluid rounded border" alt="{{ titles.get(key, key) }} chart">
+          {% else %}
+            <span class="text-muted">No chart available for this module.</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

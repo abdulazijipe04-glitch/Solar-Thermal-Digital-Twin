@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="p-4 p-md-5 mb-4 hero-panel rounded-4">
+  <h1 class="display-6 fw-bold mb-2"><i class="bi bi-thermometer-sun me-2"></i>Project Overview</h1>
+  <p class="mb-1 lead">Digital Twin-Based Solar Thermal Battery System for Clean Cooking in Rural Bangladesh</p>
+  <p class="mb-0 text-white-50">
+    This dashboard summarizes the current physical simulation of the proposed system: solar thermal
+    energy is captured by a collector array, transported by a Heat Transfer Fluid (HTF) loop, stored in a
+    Phase-Change Material (PCM) thermal battery, released at a village charging station, and finally used
+    to meet household cooking energy demand - with associated heat losses tracked at each stage.
+  </p>
+</div>
+
+<div class="card shadow-sm mb-4">
+  <div class="card-header bg-white fw-semibold">
+    <i class="bi bi-diagram-3 me-2"></i>System Flow Diagram
+  </div>
+  <div class="card-body">
+    <div class="flow-diagram">
+      <div class="flow-box"><i class="bi bi-sun"></i><span>Solar Collector</span></div>
+      <div class="flow-arrow"><i class="bi bi-arrow-right"></i></div>
+      <div class="flow-box"><i class="bi bi-droplet-half"></i><span>HTF Circulation</span></div>
+      <div class="flow-arrow"><i class="bi bi-arrow-right"></i></div>
+      <div class="flow-box"><i class="bi bi-battery-charging"></i><span>PCM Thermal Battery</span></div>
+      <div class="flow-arrow"><i class="bi bi-arrow-right"></i></div>
+      <div class="flow-box"><i class="bi bi-ev-station"></i><span>Charging Station</span></div>
+      <div class="flow-arrow"><i class="bi bi-arrow-right"></i></div>
+      <div class="flow-box"><i class="bi bi-fire"></i><span>Cooking Demand</span></div>
+    </div>
+    <div class="text-center text-muted small mt-2">
+      <i class="bi bi-arrow-down text-danger"></i> Heat losses occur between every stage and are quantified in the Calculation Center.
+    </div>
+  </div>
+</div>
+
+<h5 class="fw-semibold mb-3"><i class="bi bi-graph-up-arrow me-2"></i>Current Simulation Summary</h5>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-lg">
+    <div class="card metric-card shadow-sm h-100 border-0">
+      <div class="card-body text-center">
+        <i class="bi bi-fire fs-3 text-danger"></i>
+        <div class="metric-value">{{ summary.cooking_demand_kwh }}</div>
+        <div class="metric-label">Total Cooking Energy (kWh)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg">
+    <div class="card metric-card shadow-sm h-100 border-0">
+      <div class="card-body text-center">
+        <i class="bi bi-sun-fill fs-3 text-warning"></i>
+        <div class="metric-value">{{ summary.solar_energy_kwh }}</div>
+        <div class="metric-label">Solar Energy (kWh)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg">
+    <div class="card metric-card shadow-sm h-100 border-0">
+      <div class="card-body text-center">
+        <i class="bi bi-battery-charging fs-3 text-success"></i>
+        <div class="metric-value">{{ summary.battery_energy_kwh }}</div>
+        <div class="metric-label">Battery Energy (kWh)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg">
+    <div class="card metric-card shadow-sm h-100 border-0">
+      <div class="card-body text-center">
+        <i class="bi bi-thermometer-low fs-3 text-secondary"></i>
+        <div class="metric-value">{{ summary.cooking_loss_kwh }}</div>
+        <div class="metric-label">Heat Loss (kWh)</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-lg">
+    <div class="card metric-card shadow-sm h-100 border-0">
+      <div class="card-body text-center">
+        <i class="bi bi-speedometer2 fs-3 text-primary"></i>
+        <div class="metric-value">{{ summary.system_efficiency_pct }}%</div>
+        <div class="metric-label">System Efficiency</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="alert alert-info d-flex align-items-center" role="alert">
+  <i class="bi bi-info-circle-fill fs-5 me-2"></i>
+  <div>
+    This summary reflects default assumptions until you run the modules in the
+    <a href="{{ url_for('calculation_center') }}">Calculation Center</a>. Running the
+    <strong>Integrated Physical System Model</strong> tab there will refresh these numbers.
+  </div>
+</div>
+
+{% endblock %}

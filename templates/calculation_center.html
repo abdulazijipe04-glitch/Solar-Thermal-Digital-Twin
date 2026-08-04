@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1 class="h3 fw-bold mb-1"><i class="bi bi-calculator me-2"></i>Calculation Center</h1>
+<p class="text-muted mb-4">Run each component-level physical model below. Results are saved automatically and feed the Dashboard and Report.</p>
+
+<ul class="nav nav-pills flex-wrap gap-2 mb-4" id="moduleTabs" role="tablist">
+  {% for key, name in titles.items() %}
+  <li class="nav-item" role="presentation">
+    <button class="nav-link {% if loop.first %}active{% endif %}" id="tab-{{ key }}-btn" data-bs-toggle="pill"
+      data-bs-target="#tab-{{ key }}" type="button" role="tab">
+      {{ loop.index }}. {{ name }}
+    </button>
+  </li>
+  {% endfor %}
+</ul>
+
+<div class="tab-content" id="moduleTabsContent">
+
+  <!-- 1. Cooking Demand Model -->
+  <div class="tab-pane fade show active" id="tab-cooking_demand" role="tabpanel">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-fire text-danger me-2"></i>Cooking Demand Model</h5>
+        <p class="text-muted small">Estimates total daily thermal energy required for cooking across rural households using a sensible-heat model.</p>
+        <p class="equation-box">Q = m &times; Cp &times; &Delta;T</p>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <form id="form-cooking_demand" class="calc-form" onsubmit="return false;">
+              <div class="mb-2"><label class="form-label">Households</label><input type="number" class="form-control calc-input" data-field="households" value="50"></div>
+              <div class="mb-2"><label class="form-label">Meals per Day</label><input type="number" class="form-control calc-input" data-field="meals_per_day" value="3"></div>
+              <div class="mb-2"><label class="form-label">Mass of Food/Water per Meal (kg)</label><input type="number" step="0.1" class="form-control calc-input" data-field="mass_per_meal" value="1.5"></div>
+              <div class="mb-2"><label class="form-label">Specific Heat (kJ/kg.K)</label><input type="number" step="0.1" class="form-control calc-input" data-field="specific_heat" value="3.8"></div>
+              <div class="mb-3"><label class="form-label">Temperature Rise &Delta;T (K)</label><input type="number" class="form-control calc-input" data-field="delta_t" value="80"></div>
+              <button class="btn btn-primary w-100" onclick="runModule('cooking_demand')"><i class="bi bi-play-fill me-1"></i>Calculate</button>
+            </form>
+          </div>
+          <div class="col-lg-7">
+            <div id="results-cooking_demand" class="result-area"><span class="text-muted">Results will appear here.</span></div>
+            <div id="chart-cooking_demand" class="chart-area mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Cooking Loss Model -->
+  <div class="tab-pane fade" id="tab-cooking_loss" role="tabpanel">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-thermometer-low text-secondary me-2"></i>Cooking Loss Model</h5>
+        <p class="text-muted small">Estimates convective heat loss from the cooking vessel to the surroundings during cooking.</p>
+        <p class="equation-box">Q_loss = h &times; A &times; &Delta;T &times; t</p>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <form id="form-cooking_loss" class="calc-form" onsubmit="return false;">
+              <div class="mb-2"><label class="form-label">Cooking Demand (kWh)</label><input type="number" step="0.01" class="form-control calc-input" data-field="demand_kwh" value="10"></div>
+              <div class="mb-2"><label class="form-label">Heat Transfer Coeff. h (W/m2.K)</label><input type="number" class="form-control calc-input" data-field="h_coeff" value="15"></div>
+              <div class="mb-2"><label class="form-label">Vessel Surface Area (m2)</label><input type="number" step="0.01" class="form-control calc-input" data-field="area" value="0.5"></div>
+              <div class="mb-2"><label class="form-label">&Delta;T Vessel-Ambient (K)</label><input type="number" class="form-control calc-input" data-field="delta_t" value="60"></div>
+              <div class="mb-3"><label class="form-label">Cooking Time (hours)</label><input type="number" step="0.1" class="form-control calc-input" data-field="cooking_time" value="1.0"></div>
+              <button class="btn btn-primary w-100" onclick="runModule('cooking_loss')"><i class="bi bi-play-fill me-1"></i>Calculate</button>
+            </form>
+          </div>
+          <div class="col-lg-7">
+            <div id="results-cooking_loss" class="result-area"><span class="text-muted">Results will appear here.</span></div>
+            <div id="chart-cooking_loss" class="chart-area mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Thermal Battery (PCM) Model -->
+  <div class="tab-pane fade" id="tab-thermal_battery" role="tabpanel">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-battery-charging text-success me-2"></i>Thermal Battery (PCM) Model</h5>
+        <p class="text-muted small">Models thermal energy stored in a Phase Change Material across solid heating, phase change, and liquid heating stages.</p>
+        <p class="equation-box">E = m &times; [Cp_solid &times; &Delta;T_solid + L + Cp_liquid &times; &Delta;T_liquid]</p>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <form id="form-thermal_battery" class="calc-form" onsubmit="return false;">
+              <div class="mb-2"><label class="form-label">PCM Mass (kg)</label><input type="number" class="form-control calc-input" data-field="mass_pcm" value="50"></div>
+              <div class="mb-2"><label class="form-label">Cp Solid (kJ/kg.K)</label><input type="number" step="0.1" class="form-control calc-input" data-field="cp_solid" value="2.0"></div>
+              <div class="mb-2"><label class="form-label">Cp Liquid (kJ/kg.K)</label><input type="number" step="0.1" class="form-control calc-input" data-field="cp_liquid" value="2.2"></div>
+              <div class="mb-2"><label class="form-label">Latent Heat L (kJ/kg)</label><input type="number" class="form-control calc-input" data-field="latent_heat" value="200"></div>
+              <div class="mb-2"><label class="form-label">&Delta;T Solid Heating (K)</label><input type="number" class="form-control calc-input" data-field="dt_solid" value="20"></div>
+              <div class="mb-3"><label class="form-label">&Delta;T Liquid Heating (K)</label><input type="number" class="form-control calc-input" data-field="dt_liquid" value="15"></div>
+              <button class="btn btn-primary w-100" onclick="runModule('thermal_battery')"><i class="bi bi-play-fill me-1"></i>Calculate</button>
+            </form>
+          </div>
+          <div class="col-lg-7">
+            <div id="results-thermal_battery" class="result-area"><span class="text-muted">Results will appear here.</span></div>
+            <div id="chart-thermal_battery" class="chart-area mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Charging Station Model -->
+  <div class="tab-pane fade" id="tab-charging_station" role="tabpanel">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-ev-station text-primary me-2"></i>Charging Station Model</h5>
+        <p class="text-muted small">Models how much stored thermal energy is transferred at the village charging station, accounting for charging and storage losses.</p>
+        <p class="equation-box">E_charged = E_solar &times; &eta;_charge &times; (1 - loss_factor)</p>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <form id="form-charging_station" class="calc-form" onsubmit="return false;">
+              <div class="mb-2"><label class="form-label">Solar/Battery Input Energy (kWh)</label><input type="number" step="0.01" class="form-control calc-input" data-field="solar_input_kwh" value="20"></div>
+              <div class="mb-2"><label class="form-label">Charging Efficiency (0-1)</label><input type="number" step="0.01" class="form-control calc-input" data-field="charge_eff" value="0.85"></div>
+              <div class="mb-2"><label class="form-label">Storage Loss Factor (0-1)</label><input type="number" step="0.01" class="form-control calc-input" data-field="storage_loss" value="0.05"></div>
+              <div class="mb-3"><label class="form-label">Charging Time (hours)</label><input type="number" step="0.1" class="form-control calc-input" data-field="charging_time" value="4"></div>
+              <button class="btn btn-primary w-100" onclick="runModule('charging_station')"><i class="bi bi-play-fill me-1"></i>Calculate</button>
+            </form>
+          </div>
+          <div class="col-lg-7">
+            <div id="results-charging_station" class="result-area"><span class="text-muted">Results will appear here.</span></div>
+            <div id="chart-charging_station" class="chart-area mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. HTF Circulation Model -->
+  <div class="tab-pane fade" id="tab-htf_circulation" role="tabpanel">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-droplet-half text-info me-2"></i>HTF Circulation Model</h5>
+        <p class="text-muted small">Models thermal energy transported by the circulating Heat Transfer Fluid between the collector and the battery.</p>
+        <p class="equation-box">Q = m&#775; &times; Cp &times; &Delta;T</p>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <form id="form-htf_circulation" class="calc-form" onsubmit="return false;">
+              <div class="mb-2"><label class="form-label">Mass Flow Rate (kg/s)</label><input type="number" step="0.001" class="form-control calc-input" data-field="mass_flow_rate" value="0.05"></div>
+              <div class="mb-2"><label class="form-label">Cp HTF (kJ/kg.K)</label><input type="number" step="0.1" class="form-control calc-input" data-field="cp_htf" value="2.5"></div>
+              <div class="mb-2"><label class="form-label">&Delta;T HTF (K)</label><input type="number" class="form-control calc-input" data-field="delta_t" value="40"></div>
+              <div class="mb-3"><label class="form-label">Circulation Time (hours)</label><input type="number" class="form-control calc-input" data-field="circulation_time" value="5"></div>
+              <button class="btn btn-primary w-100" onclick="runModule('htf_circulation')"><i class="bi bi-play-fill me-1"></i>Calculate</button>
+            </form>
+          </div>
+          <div class="col-lg-7">
+            <div id="results-htf_circulation" class="result-area"><span class="text-muted">Results will appear here.</span></div>
+            <div id="chart-htf_circulation" class="chart-area mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. Solar Collector Model -->
+  <div class="tab-pane fade" id="tab-solar_collector" role="tabpanel">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-sun-fill text-warning me-2"></i>Solar Collector Model</h5>
+        <p class="text-muted small">Models the useful thermal power and daily energy captured by the solar collector array.</p>
+        <p class="equation-box">Q_solar = A &times; I &times; &eta;_collector</p>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <form id="form-solar_collector" class="calc-form" onsubmit="return false;">
+              <div class="mb-2"><label class="form-label">Collector Area (m2)</label><input type="number" class="form-control calc-input" data-field="area" value="30"></div>
+              <div class="mb-2"><label class="form-label">Solar Irradiance (W/m2)</label><input type="number" class="form-control calc-input" data-field="irradiance" value="800"></div>
+              <div class="mb-2"><label class="form-label">Collector Efficiency (0-1)</label><input type="number" step="0.01" class="form-control calc-input" data-field="efficiency" value="0.55"></div>
+              <div class="mb-3"><label class="form-label">Sunshine Hours per Day</label><input type="number" class="form-control calc-input" data-field="sunshine_hours" value="6"></div>
+              <button class="btn btn-primary w-100" onclick="runModule('solar_collector')"><i class="bi bi-play-fill me-1"></i>Calculate</button>
+            </form>
+          </div>
+          <div class="col-lg-7">
+            <div id="results-solar_collector" class="result-area"><span class="text-muted">Results will appear here.</span></div>
+            <div id="chart-solar_collector" class="chart-area mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. Integrated System Model -->
+  <div class="tab-pane fade" id="tab-integrated_system" role="tabpanel">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-diagram-3 text-dark me-2"></i>Integrated System Model</h5>
+        <p class="text-muted small">Balances subsystem energies against each other and computes overall system efficiency. Enter known subsystem outputs (e.g. from the tabs above) to see the combined energy balance.</p>
+        <p class="equation-box">&eta;_system = E_useful_cooking / E_solar_input</p>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <form id="form-integrated_system" class="calc-form" onsubmit="return false;">
+              <div class="mb-2"><label class="form-label">Solar Energy (kWh)</label><input type="number" step="0.01" class="form-control calc-input" data-field="solar_energy" value="25"></div>
+              <div class="mb-2"><label class="form-label">HTF Energy Transported (kWh)</label><input type="number" step="0.01" class="form-control calc-input" data-field="htf_energy" value="20"></div>
+              <div class="mb-2"><label class="form-label">Battery Energy Stored (kWh)</label><input type="number" step="0.01" class="form-control calc-input" data-field="battery_energy" value="15"></div>
+              <div class="mb-2"><label class="form-label">Charging Energy Delivered (kWh)</label><input type="number" step="0.01" class="form-control calc-input" data-field="charging_energy" value="14"></div>
+              <div class="mb-2"><label class="form-label">Cooking Demand (kWh)</label><input type="number" step="0.01" class="form-control calc-input" data-field="cooking_demand" value="10"></div>
+              <div class="mb-3"><label class="form-label">Cooking Loss (kWh)</label><input type="number" step="0.01" class="form-control calc-input" data-field="cooking_loss" value="2"></div>
+              <button class="btn btn-primary w-100" onclick="runModule('integrated_system')"><i class="bi bi-play-fill me-1"></i>Calculate</button>
+            </form>
+          </div>
+          <div class="col-lg-7">
+            <div id="results-integrated_system" class="result-area"><span class="text-muted">Results will appear here.</span></div>
+            <div id="chart-integrated_system" class="chart-area mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8. Multi-objective Optimization Model -->
+  <div class="tab-pane fade" id="tab-optimization" role="tabpanel">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-graph-up text-purple me-2"></i>Multi-objective Optimization Model</h5>
+        <p class="text-muted small">Weighted-sum grid search over PCM mass to trade off system efficiency (maximize) against material cost (minimize).</p>
+        <p class="equation-box">Score(m) = w_eff &times; &eta;_norm(m) &minus; w_cost &times; Cost_norm(m)</p>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <form id="form-optimization" class="calc-form" onsubmit="return false;">
+              <div class="mb-2"><label class="form-label">PCM Mass Range Min (kg)</label><input type="number" class="form-control calc-input" data-field="mass_min" value="10"></div>
+              <div class="mb-2"><label class="form-label">PCM Mass Range Max (kg)</label><input type="number" class="form-control calc-input" data-field="mass_max" value="100"></div>
+              <div class="mb-2"><label class="form-label">Number of Steps</label><input type="number" class="form-control calc-input" data-field="steps" value="10"></div>
+              <div class="mb-2"><label class="form-label">PCM Unit Cost ($/kg)</label><input type="number" step="0.1" class="form-control calc-input" data-field="unit_cost" value="5"></div>
+              <div class="mb-2"><label class="form-label">Latent Heat (kJ/kg)</label><input type="number" class="form-control calc-input" data-field="latent_heat" value="200"></div>
+              <div class="mb-2"><label class="form-label">Reference Solar Energy (kWh)</label><input type="number" step="0.01" class="form-control calc-input" data-field="solar_energy" value="25"></div>
+              <div class="mb-2"><label class="form-label">Weight - Efficiency</label><input type="number" step="0.1" class="form-control calc-input" data-field="weight_eff" value="0.6"></div>
+              <div class="mb-3"><label class="form-label">Weight - Cost</label><input type="number" step="0.1" class="form-control calc-input" data-field="weight_cost" value="0.4"></div>
+              <button class="btn btn-primary w-100" onclick="runModule('optimization')"><i class="bi bi-play-fill me-1"></i>Calculate</button>
+            </form>
+          </div>
+          <div class="col-lg-7">
+            <div id="results-optimization" class="result-area"><span class="text-muted">Results will appear here.</span></div>
+            <div id="chart-optimization" class="chart-area mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. Integrated Physical System Model -->
+  <div class="tab-pane fade" id="tab-integrated_physical" role="tabpanel">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title"><i class="bi bi-cpu text-danger me-2"></i>Integrated Physical System Model</h5>
+        <p class="text-muted small">The complete pipeline: chains Solar Collector &rarr; HTF Circulation &rarr; PCM Battery &rarr; Charging Station &rarr; Cooking Demand/Loss into one full-day simulation. This drives the Dashboard summary.</p>
+        <p class="equation-box">Solar &rarr; HTF &rarr; PCM Battery &rarr; Charging Station &rarr; Cooking (&minus; Losses)</p>
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <form id="form-integrated_physical" class="calc-form" onsubmit="return false;">
+              <div class="row g-2">
+                <div class="col-6"><label class="form-label small">Collector Area (m2)</label><input type="number" class="form-control form-control-sm calc-input" data-field="collector_area" value="30"></div>
+                <div class="col-6"><label class="form-label small">Irradiance (W/m2)</label><input type="number" class="form-control form-control-sm calc-input" data-field="irradiance" value="800"></div>
+                <div class="col-6"><label class="form-label small">Collector Efficiency</label><input type="number" step="0.01" class="form-control form-control-sm calc-input" data-field="collector_efficiency" value="0.55"></div>
+                <div class="col-6"><label class="form-label small">Sunshine Hours</label><input type="number" class="form-control form-control-sm calc-input" data-field="sunshine_hours" value="6"></div>
+                <div class="col-6"><label class="form-label small">HTF Mass Flow (kg/s)</label><input type="number" step="0.001" class="form-control form-control-sm calc-input" data-field="mass_flow_rate" value="0.05"></div>
+                <div class="col-6"><label class="form-label small">Cp HTF (kJ/kg.K)</label><input type="number" step="0.1" class="form-control form-control-sm calc-input" data-field="cp_htf" value="2.5"></div>
+                <div class="col-6"><label class="form-label small">PCM Mass (kg)</label><input type="number" class="form-control form-control-sm calc-input" data-field="mass_pcm" value="50"></div>
+                <div class="col-6"><label class="form-label small">Latent Heat (kJ/kg)</label><input type="number" class="form-control form-control-sm calc-input" data-field="latent_heat" value="200"></div>
+                <div class="col-6"><label class="form-label small">Charging Efficiency</label><input type="number" step="0.01" class="form-control form-control-sm calc-input" data-field="charge_eff" value="0.85"></div>
+                <div class="col-6"><label class="form-label small">Storage Loss Factor</label><input type="number" step="0.01" class="form-control form-control-sm calc-input" data-field="storage_loss" value="0.05"></div>
+                <div class="col-6"><label class="form-label small">Households</label><input type="number" class="form-control form-control-sm calc-input" data-field="households" value="50"></div>
+                <div class="col-6"><label class="form-label small">Meals per Day</label><input type="number" class="form-control form-control-sm calc-input" data-field="meals_per_day" value="3"></div>
+                <div class="col-6"><label class="form-label small">Mass per Meal (kg)</label><input type="number" step="0.1" class="form-control form-control-sm calc-input" data-field="mass_per_meal" value="1.5"></div>
+                <div class="col-6"><label class="form-label small">Vessel Loss Coeff h</label><input type="number" class="form-control form-control-sm calc-input" data-field="h_coeff" value="15"></div>
+              </div>
+              <button class="btn btn-danger w-100 mt-3" onclick="runModule('integrated_physical')"><i class="bi bi-lightning-charge-fill me-1"></i>Run Full Simulation</button>
+            </form>
+          </div>
+          <div class="col-lg-7">
+            <div id="results-integrated_physical" class="result-area"><span class="text-muted">Results will appear here.</span></div>
+            <div id="chart-integrated_physical" class="chart-area mt-3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/calculation.js') }}"></script>
+{% endblock %}

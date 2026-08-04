@@ -1,0 +1,160 @@
+:root {
+  --brand-orange: #f7931e;
+  --brand-blue: #2e5aac;
+  --brand-dark: #1c2b45;
+}
+
+body {
+  background-color: #f5f7fb;
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+#mainNav {
+  background: linear-gradient(90deg, var(--brand-dark), var(--brand-blue));
+}
+
+/* Navbar only */
+.navbar-brand,
+#mainNav .nav-link {
+    color: rgba(255,255,255,0.9) !important;
+}
+
+#mainNav .nav-link:hover{
+    color:#ffffff !important;
+}
+/* Calculation Tabs */
+
+.nav-tabs{
+    border-bottom:none;
+    gap:8px;
+}
+
+.nav-tabs .nav-link{
+    color:#495057 !important;
+    background:#ffffff !important;
+    border:1px solid #dcdfe6 !important;
+    border-radius:8px !important;
+    font-weight:600;
+}
+
+.nav-tabs .nav-link:hover{
+    background:#fff3e6 !important;
+    color:#ff9507 !important;
+    border-color:#ff9507 !important;
+}
+
+.nav-tabs .nav-link.active{
+    background:#ff9507 !important;
+    border-color:#ff9507 !important;
+    color:#ffffff !important;
+}
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+    background-color: #f79306 !important;   /* তোমার পছন্দের color */
+    color: #ffffff !important;
+}
+.hero-panel {
+  background: linear-gradient(120deg, var(--brand-dark), var(--brand-blue) 70%, var(--brand-orange) 140%);
+  color: #fff;
+}
+
+/* ---- System Flow Diagram ---- */
+.flow-diagram {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.flow-box {
+  flex: 1 1 150px;
+  background: #f0f4fb;
+  border: 1px solid #dde5f3;
+  border-radius: .75rem;
+  padding: 1rem .5rem;
+  text-align: center;
+  min-width: 120px;
+}
+.flow-box i {
+  font-size: 1.6rem;
+  color: var(--brand-blue);
+  display: block;
+  margin-bottom: .4rem;
+}
+.flow-box span {
+  font-size: .8rem;
+  font-weight: 600;
+  color: var(--brand-dark);
+}
+.flow-arrow {
+  font-size: 1.3rem;
+  color: var(--brand-orange);
+  flex: 0 0 auto;
+}
+
+/* ---- Dashboard metric cards ---- */
+.metric-card {
+  border-radius: 1rem;
+  background: #fff;
+}
+.metric-value {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--brand-dark);
+  margin-top: .4rem;
+}
+.metric-label {
+  font-size: .78rem;
+  color: #6c757d;
+}
+
+/* ---- Calculation Center ---- */
+.equation-box {
+  background: #fff8ec;
+  border-left: 4px solid var(--brand-orange);
+  padding: .5rem .9rem;
+  font-family: "Cambria Math", Georgia, serif;
+  font-size: 1rem;
+  border-radius: .3rem;
+  display: inline-block;
+}
+
+.result-area {
+  min-height: 60px;
+}
+.result-card {
+  background: #f8f9fc;
+  border: 1px solid #e6e9f2;
+  border-radius: .6rem;
+  padding: .6rem .5rem;
+  text-align: center;
+}
+.result-card-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--brand-blue);
+}
+.result-card-label {
+  font-size: .72rem;
+  color: #6c757d;
+}
+
+.chart-area img {
+  max-width: 100%;
+}
+
+.text-purple { color: #8957e5; }
+
+/* ---- Report print styles ---- */
+@media print {
+  #mainNav, footer, .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .card {
+    break-inside: avoid;
+    border: 1px solid #ccc !important;
+  }
+}
